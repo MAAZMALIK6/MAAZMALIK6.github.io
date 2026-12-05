@@ -75,7 +75,7 @@ const PROJECTS = [
       'Hot leads get a fast reply',
       'Your CRM stays clean'
     ],
-    result: 'At Mavericks United: roughly 75% less manual lead work.',
+    result: 'At Mavericks United: roughly 50% less manual lead work.',
     code: 'https://github.com/MAAZMALIK6/Automated-Lead-Enrichment-Pipeline-n8n-Apollo.io-HubSpot'
   },
   {
