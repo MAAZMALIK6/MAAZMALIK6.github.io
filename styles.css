@@ -638,10 +638,22 @@ body::after {
   background: var(--paper-2);
   max-width: 360px;
 }
-.about-photo img { width: 100%; filter: grayscale(0.15) contrast(1.02); }
+.about-photo img { display: block; width: 100%; height: auto; filter: grayscale(0.15) contrast(1.02); }
 .about-text { display: flex; flex-direction: column; gap: 18px; max-width: var(--measure); }
 .about-text h2 { font-size: clamp(30px, 3.6vw, 48px); margin-bottom: 4px; }
 .about-text p { color: var(--ink-2); }
+.skills { margin-top: 6px; }
+.skills h3 { font-size: 17px; margin-bottom: 10px; }
+.skills dl { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.skills dl > div { display: grid; grid-template-columns: 140px 1fr; gap: 12px; align-items: baseline; }
+.skills dt { font-size: 14px; color: var(--ink-3); }
+.skills dd { margin: 0; }
+.skills ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.skills li {
+  padding: 4px 10px; border: 1px solid var(--rule-strong); border-radius: var(--radius);
+  font-family: var(--mono); font-size: 13px; color: var(--ink);
+}
+@media (max-width: 480px) { .skills dl > div { grid-template-columns: 1fr; gap: 6px; } }
 .about-text p.hiring { font-size: 16px; padding-top: 18px; border-top: 1px solid var(--rule); }
 
 /* ---------------- footer (dark band) ---------------- */
