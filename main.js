@@ -268,8 +268,21 @@ const BOOK = (title) =>
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+/* Smaller WebP copies of each screenshot live in assets/opt/ as
+   <name>-720.webp and <name>-1440.webp; the browser picks the size it needs
+   and the original file stays as the fallback. Add both when adding an image. */
+const opt = (src) => 'assets/opt/' + src.split('/').pop().replace(/\.(png|jpe?g)$/i, '');
+const CARD_SIZES = '(min-width: 1180px) 380px, (min-width: 761px) 50vw, 100vw';
+const PAGE_SIZES = '(min-width: 1100px) 1040px, 100vw';
+function pic(src, alt, sizes, attrs = '') {
+  const o = opt(src);
+  return `<picture><source type="image/webp" srcset="${o}-720.webp 720w, ${o}-1440.webp 1440w" sizes="${sizes}"><img src="${esc(src)}" alt="${esc(alt)}" ${attrs}></picture>`;
+}
+// the Orbit panel is small enough to need only one WebP copy
+const panelPic = (src, alt, attrs = '') => `<picture><source type="image/webp" srcset="${opt(src)}-458.webp"><img src="${esc(src)}" alt="${esc(alt)}" ${attrs}></picture>`;
+
 function shot(p, cls) {
-  if (p.image) return `<div class="${cls}"><img src="${esc(p.image)}" alt="" loading="lazy" decoding="async"></div>`;
+  if (p.image) return `<div class="${cls}">${pic(p.image, '', cls === 'card-shot' ? CARD_SIZES : PAGE_SIZES, 'loading="lazy" decoding="async"')}</div>`;
   // the clinic engine has no screenshot: show its steps as a plain list
   return `<div class="${cls} card-shot--code"><pre>${p.how.map((s) => esc(s)).join('\n')}</pre></div>`;
 }
@@ -279,7 +292,7 @@ function media(p) {
     return `<div class="pv-media"><iframe src="https://www.loom.com/embed/${esc(p.loom)}" title="${esc(p.title)} demo" allow="fullscreen" allowfullscreen loading="lazy"></iframe></div>`;
   }
   if (p.video) {
-    return `<div class="pv-media"><video src="${esc(p.video)}" ${p.image ? `poster="${esc(p.image)}"` : ''} controls playsinline preload="metadata"></video></div>`;
+    return `<div class="pv-media"><video src="${esc(p.video)}" ${p.image ? `poster="${opt(p.image)}-1440.webp"` : ''} controls playsinline preload="none"></video></div>`;
   }
   return shot(p, 'pv-media');
 }
@@ -287,7 +300,7 @@ function media(p) {
 function renderCards(grid) {
   grid.innerHTML = REPOS.map((p) => `
     <a class="card" href="#p-${p.id}" data-id="${p.id}">
-      ${p.image ? shot(p, 'card-shot') : `<div class="card-shot card-shot--code card-shot--flow${p.panel ? ' card-shot--split' : ''}"><pre>${flow(p)}</pre>${p.panel ? `<img class="flow-panel" src="${esc(p.panel)}" alt="Orbit running in Chrome's side panel" loading="lazy" decoding="async">` : ''}</div>`}
+      ${p.image ? shot(p, 'card-shot') : `<div class="card-shot card-shot--code card-shot--flow${p.panel ? ' card-shot--split' : ''}"><pre>${flow(p)}</pre>${p.panel ? panelPic(p.panel, "Orbit running in Chrome's side panel", 'class="flow-panel" loading="lazy" decoding="async"') : ''}</div>`}
       <div class="card-body">
         <h3>${esc(p.title)}</h3>
         <p>${esc(p.tagline)}</p>
@@ -333,7 +346,7 @@ function renderProject(p) {
         <h2 id="pv-title">${esc(p.title)}</h2>
         <p class="pv-tagline">${esc(p.tagline)}</p>
       </header>
-      ${p.image ? `<div class="pv-media pv-media--shot"><img src="${esc(p.image)}" alt="${esc(p.title)} screenshot"></div>` : p.panel ? `<div class="pv-media pv-media--panel"><img src="${esc(p.panel)}" alt="${esc(p.title)} running in Chrome's side panel"></div>` : `<div class="pv-media card-shot--code pv-media--flow"><pre>${flow(p)}</pre></div>`}
+      ${p.image ? `<div class="pv-media pv-media--shot">${pic(p.image, p.title + ' screenshot', PAGE_SIZES)}</div>` : p.panel ? `<div class="pv-media pv-media--panel">${panelPic(p.panel, p.title + " running in Chrome's side panel")}</div>` : `<div class="pv-media card-shot--code pv-media--flow"><pre>${flow(p)}</pre></div>`}
       <div class="pv-grid">
         <section class="pv-what">
           <h3>What it does</h3>
